@@ -1,9 +1,15 @@
 {
-  pkgs,
+  lib,
+  stdenv,
   python,
+  buildPythonPackage,
+  fetchPypi,
+  autoPatchelfHook,
+  zlib,
+  cython,
+  numpy,
+  pandas,
 }: let
-  inherit (pkgs) lib;
-
   version = "4.8.0";
 
   # The `mlpack` project publishes *no* source distribution on PyPI (the
@@ -30,17 +36,16 @@
     };
   };
 
-  system = pkgs.stdenv.hostPlatform.system;
   wheel =
-    wheels.${pyTag}.${system}
-    or (throw "nix/pymlpack.nix: no mlpack ${version} wheel recorded for ${pyTag} on ${system}");
+    wheels.${pyTag}.${stdenv.hostPlatform.system}
+    or (throw "nix/pymlpack.nix: no mlpack ${version} wheel recorded for ${pyTag} on ${stdenv.hostPlatform.system}");
 in
-  python.pkgs.buildPythonPackage {
+  buildPythonPackage {
     pname = "mlpack";
     inherit version;
     format = "wheel";
 
-    src = python.pkgs.fetchPypi {
+    src = fetchPypi {
       pname = "mlpack";
       inherit version;
       format = "wheel";
@@ -54,19 +59,13 @@ in
     # OpenBLAS, libgomp, libgfortran, ...) in `mlpack.libs/`; autoPatchelf
     # rewrites the RPATHs so those resolve against each other, and pulls the
     # few genuinely external ones (libstdc++, libz) out of this stdenv.
-    nativeBuildInputs = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-      pkgs.autoPatchelfHook
-    ];
-    buildInputs = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-      pkgs.stdenv.cc.cc.lib
-      pkgs.zlib # wanted by the vendored libgfortran
+    nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [autoPatchelfHook];
+    buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
+      stdenv.cc.cc.lib
+      zlib # wanted by the vendored libgfortran
     ];
 
-    dependencies = with python.pkgs; [
-      cython
-      numpy
-      pandas
-    ];
+    dependencies = [cython numpy pandas];
 
     doCheck = false;
     pythonImportsCheck = ["mlpack"];

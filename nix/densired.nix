@@ -1,13 +1,20 @@
-{python}:
 # DENSIRED (https://github.com/PhilJahn/DENSIRED): synthetic density-based
 # clustering dataset generator, used by panna.datasets' densired-hard
 # entry to (re)generate that dataset if its cached .npz is missing. Not in
 # nixpkgs; plain setup.py package (no pyproject.toml), pure Python.
-python.pkgs.buildPythonPackage rec {
+{
+  buildPythonPackage,
+  fetchPypi,
+  setuptools,
+  matplotlib,
+  numpy,
+  scipy,
+}:
+buildPythonPackage rec {
   pname = "densired";
   version = "1.2.0";
   pyproject = true;
-  src = python.pkgs.fetchPypi {
+  src = fetchPypi {
     inherit pname version;
     hash = "sha256-xj7EUzYTEfAl68KsXputPCC4dnFki09qLbzVxNjcefA=";
   };
@@ -22,7 +29,7 @@ python.pkgs.buildPythonPackage rec {
     build-backend = "setuptools.build_meta"
     EOF
   '';
-  build-system = with python.pkgs; [setuptools];
-  dependencies = with python.pkgs; [matplotlib numpy scipy];
+  build-system = [setuptools];
+  dependencies = [matplotlib numpy scipy];
   doCheck = false;
 }

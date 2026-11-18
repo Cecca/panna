@@ -1,26 +1,5 @@
 {
   "nodes": {
-    "flake-parts": {
-      "inputs": {
-        "nixpkgs-lib": [
-          "hl",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1790898470,
-        "narHash": "sha256-zTwuwezD0w3hpga6a6P8emidzAZFyWqlNeRBlpWOOl8=",
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "rev": "024633cd702b10285db5cb19b40ad48d2399ba60",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "type": "github"
-      }
-    },
     "flake-utils": {
       "inputs": {
         "systems": "systems"
@@ -57,28 +36,6 @@
         "type": "github"
       }
     },
-    "hl": {
-      "inputs": {
-        "flake-parts": "flake-parts",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay"
-      },
-      "locked": {
-        "lastModified": 1792620030,
-        "narHash": "sha256-SpTwxw0Ky/qHoNWdVckoU7JtsKsrrLC2UErYh4bN5ds=",
-        "owner": "pamburus",
-        "repo": "hl",
-        "rev": "3aae7bc70c6519110cd579ac70479fbc2989c88b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "pamburus",
-        "repo": "hl",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1794537146,
@@ -98,30 +55,8 @@
     "root": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "hl": "hl",
         "nixpkgs": "nixpkgs",
         "sigmod-hdbscan": "sigmod-hdbscan"
-      }
-    },
-    "rust-overlay": {
-      "inputs": {
-        "nixpkgs": [
-          "hl",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1792133817,
-        "narHash": "sha256-LivT78KkZ18adR5daoXj2nlIOxuLw6B96nvW4FOl4d0=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "ec07af44be2e0ce4e1a17e00a97d44232607c1ec",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
       }
     },
     "sigmod-hdbscan": {

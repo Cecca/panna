@@ -1,6 +1,6 @@
 {
   pkgs,
-  python,
+  buildPythonPackage,
 }: let
   # HSSL: approximate single-linkage clustering using graph-based
   # indexes (SISAP 2025). The importable Python package is the pyo3
@@ -15,7 +15,7 @@
     hash = "sha256-KKdXRg/gtww9hpnLnk79d4FPZuSmjnGWC6ArFrxa96Q=";
   };
 in
-  python.pkgs.buildPythonPackage rec {
+  buildPythonPackage rec {
     pname = "hnswhsslrust";
     version = "0.1.0";
     pyproject = true;
