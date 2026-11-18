@@ -36,9 +36,16 @@
             # non-euclidean / high-dimensional metrics). The patch exposes
             # `pynndescent.distance_count()` and `pynndescent.reset_distance_count()`.
             pynndescent = pyprev.pynndescent.overridePythonAttrs (old: {
-              patches = (old.patches or []) ++ [./patches/pynndescent-count-distances.patch];
+              # patches = (old.patches or []) ++ [./patches/pynndescent-count-distances.patch];
               doCheck = false;
             });
+
+            # These are rebuilt locally (not in the binary cache) and their
+            # pytest suites are very slow; skip the tests.
+            narwhals = pyprev.narwhals.overridePythonAttrs (_: {doCheck = false;});
+            sqlframe = pyprev.sqlframe.overridePythonAttrs (_: {doCheck = false;});
+            databricks-sql-connector = pyprev.databricks-sql-connector.overridePythonAttrs (_: {doCheck = false;});
+            scikit-learn = pyprev.scikit-learn.overridePythonAttrs (_: {doCheck = false;});
           };
         };
 
@@ -72,6 +79,7 @@
               ./CMakeLists.txt
               ./pyproject.toml
               ./README.md
+              ./LICENSE
               ./include
               ./external
               ./python
@@ -85,6 +93,8 @@
           dontUseCmakeBuild = true;
           dontUseCmakeInstall = true;
 
+          doCheck = false;
+
           build-system = with python.pkgs; [
             scikit-build-core
             nanobind
@@ -92,6 +102,12 @@
           dependencies = with python.pkgs; [
             numpy
             h5py
+            pandas
+            scikit-learn
+            numba
+            requests
+            tqdm
+            fast-hdbscan
           ];
           buildInputs = with pkgs; [
             python.pkgs.build

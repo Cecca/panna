@@ -14,14 +14,6 @@
     rev = "498eb45f80ee06da6fb82581588c7ae1e1daa5ee";
     hash = "sha256-KKdXRg/gtww9hpnLnk79d4FPZuSmjnGWC6ArFrxa96Q=";
   };
-
-  # The Rust `hdf5` 0.8 crate does not support HDF5 1.14, so pin 1.10 and
-  # join its split outputs into a single prefix that hdf5-sys can consume
-  # via HDF5_DIR (it expects both `include/` and `lib/` under one root).
-  hdf5-for-hssl = pkgs.symlinkJoin {
-    name = "hdf5-for-hssl";
-    paths = [pkgs.hdf5_1_10 pkgs.hdf5_1_10.dev];
-  };
 in
   python.pkgs.buildPythonPackage rec {
     pname = "hnswhsslrust";
@@ -47,6 +39,13 @@ in
         --replace-fail 'features = ["rustls"]' 'features = ["system"]'
     '';
 
+    # The crate never uses hdf5 (it is only listed as a dependency), so drop
+    # it from Cargo.toml to avoid needing the C library at all.
+    postPatch = ''
+      substituteInPlace HNSWhsslRust/Cargo.toml \
+        --replace-fail 'hdf5 = "0.8.1"' ""
+    '';
+
     # The crate and its Cargo.lock live in the HNSWhsslRust subdirectory.
     cargoDeps = pkgs.rustPlatform.importCargoLock {
       lockFile = "${src}/HNSWhsslRust/Cargo.lock";
@@ -63,7 +62,6 @@ in
     ];
     buildInputs = [
       pkgs.openblas
-      hdf5-for-hssl
       # openblas-src's downloader pulls in openssl-sys; provide OpenSSL so
       # it compiles (the download path itself is unused with `system`).
       pkgs.openssl
@@ -73,8 +71,9 @@ in
       # graphidx's build.rs unconditionally `.unwrap()`s RUSTUP_TOOLCHAIN;
       # supply a stable-looking value so it doesn't panic outside rustup.
       RUSTUP_TOOLCHAIN = "stable";
-      # hdf5-sys locates the C library through this prefix.
-      HDF5_DIR = "${hdf5-for-hssl}";
+      # Recent rustc denies this lint by default; the crate's raw-pointer
+      # indexing in rnn.rs trips it, so keep it as a warning.
+      RUSTFLAGS = "-A dangerous_implicit_autorefs";
     };
 
     doCheck = false;
