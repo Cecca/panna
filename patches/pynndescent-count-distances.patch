@@ -14,9 +14,126 @@
  
  if sys.version_info[:2] >= (3, 8):
      import importlib.metadata as importlib_metadata
+Binary files a/pynndescent/__pycache__/distances.cpython-312.pyc and b/pynndescent/__pycache__/distances.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_alternative_cosine-1966.py312.1.nbc and b/pynndescent/__pycache__/distances.quantized_int8_alternative_cosine-1966.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_alternative_cosine-1966.py312.2.nbc and b/pynndescent/__pycache__/distances.quantized_int8_alternative_cosine-1966.py312.2.nbc differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_alternative_cosine-1966.py312.nbi and b/pynndescent/__pycache__/distances.quantized_int8_alternative_cosine-1966.py312.nbi differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_alternative_cosine_with_norms-2063.py312.1.nbc and b/pynndescent/__pycache__/distances.quantized_int8_alternative_cosine_with_norms-2063.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_alternative_cosine_with_norms-2063.py312.nbi and b/pynndescent/__pycache__/distances.quantized_int8_alternative_cosine_with_norms-2063.py312.nbi differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_alternative_dot-2017.py312.1.nbc and b/pynndescent/__pycache__/distances.quantized_int8_alternative_dot-2017.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_alternative_dot-2017.py312.2.nbc and b/pynndescent/__pycache__/distances.quantized_int8_alternative_dot-2017.py312.2.nbc differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_alternative_dot-2017.py312.nbi and b/pynndescent/__pycache__/distances.quantized_int8_alternative_dot-2017.py312.nbi differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_alternative_dot_with_norms-2164.py312.1.nbc and b/pynndescent/__pycache__/distances.quantized_int8_alternative_dot_with_norms-2164.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_alternative_dot_with_norms-2164.py312.nbi and b/pynndescent/__pycache__/distances.quantized_int8_alternative_dot_with_norms-2164.py312.nbi differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_direct_cosine-2091.py312.1.nbc and b/pynndescent/__pycache__/distances.quantized_int8_direct_cosine-2091.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_direct_cosine-2091.py312.2.nbc and b/pynndescent/__pycache__/distances.quantized_int8_direct_cosine-2091.py312.2.nbc differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_direct_cosine-2091.py312.nbi and b/pynndescent/__pycache__/distances.quantized_int8_direct_cosine-2091.py312.nbi differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_direct_cosine_with_norms-2132.py312.1.nbc and b/pynndescent/__pycache__/distances.quantized_int8_direct_cosine_with_norms-2132.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/distances.quantized_int8_direct_cosine_with_norms-2132.py312.nbi and b/pynndescent/__pycache__/distances.quantized_int8_direct_cosine_with_norms-2132.py312.nbi differ
+Binary files a/pynndescent/__pycache__/distances.squared_euclidean-63.py312.1.nbc and b/pynndescent/__pycache__/distances.squared_euclidean-63.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/distances.squared_euclidean-63.py312.nbi and b/pynndescent/__pycache__/distances.squared_euclidean-63.py312.nbi differ
+Binary files a/pynndescent/__pycache__/hub_tree.cpython-312.pyc and b/pynndescent/__pycache__/hub_tree.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._child_seeds-44.py312.1.nbc and b/pynndescent/__pycache__/hybrid_forest._child_seeds-44.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._child_seeds-44.py312.nbi and b/pynndescent/__pycache__/hybrid_forest._child_seeds-44.py312.nbi differ
+Binary files a/pynndescent/__pycache__/hybrid_forest.cpython-312.pyc and b/pynndescent/__pycache__/hybrid_forest.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._dense_local_subtrees-168.py312.1.nbc and b/pynndescent/__pycache__/hybrid_forest._dense_local_subtrees-168.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._dense_local_subtrees-168.py312.nbi and b/pynndescent/__pycache__/hybrid_forest._dense_local_subtrees-168.py312.nbi differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._dense_planes-109.py312.1.nbc and b/pynndescent/__pycache__/hybrid_forest._dense_planes-109.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._dense_planes-109.py312.nbi and b/pynndescent/__pycache__/hybrid_forest._dense_planes-109.py312.nbi differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._dense_sides-119.py312.1.nbc and b/pynndescent/__pycache__/hybrid_forest._dense_sides-119.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._dense_sides-119.py312.nbi and b/pynndescent/__pycache__/hybrid_forest._dense_sides-119.py312.nbi differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._leaves_to_array-458.py312.1.nbc and b/pynndescent/__pycache__/hybrid_forest._leaves_to_array-458.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._leaves_to_array-458.py312.nbi and b/pynndescent/__pycache__/hybrid_forest._leaves_to_array-458.py312.nbi differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._partition-436.py312.1.nbc and b/pynndescent/__pycache__/hybrid_forest._partition-436.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._partition-436.py312.nbi and b/pynndescent/__pycache__/hybrid_forest._partition-436.py312.nbi differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._root_seeds-36.py312.1.nbc and b/pynndescent/__pycache__/hybrid_forest._root_seeds-36.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._root_seeds-36.py312.nbi and b/pynndescent/__pycache__/hybrid_forest._root_seeds-36.py312.nbi differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._set_assignments-427.py312.1.nbc and b/pynndescent/__pycache__/hybrid_forest._set_assignments-427.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/hybrid_forest._set_assignments-427.py312.nbi and b/pynndescent/__pycache__/hybrid_forest._set_assignments-427.py312.nbi differ
+Binary files a/pynndescent/__pycache__/__init__.cpython-312.pyc and b/pynndescent/__pycache__/__init__.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/kernels.cpython-312.pyc and b/pynndescent/__pycache__/kernels.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/optimal_transport.cpython-312.pyc and b/pynndescent/__pycache__/optimal_transport.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/pynndescent_.cpython-312.pyc and b/pynndescent/__pycache__/pynndescent_.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/rp_trees.angular_bitpacked_random_projection_split-182.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.angular_bitpacked_random_projection_split-182.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.angular_bitpacked_random_projection_split-182.py312.nbi and b/pynndescent/__pycache__/rp_trees.angular_bitpacked_random_projection_split-182.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.angular_hub_split-962.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.angular_hub_split-962.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.angular_hub_split-962.py312.nbi and b/pynndescent/__pycache__/rp_trees.angular_hub_split-962.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.angular_random_projection_split-49.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.angular_random_projection_split-49.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.angular_random_projection_split-49.py312.nbi and b/pynndescent/__pycache__/rp_trees.angular_random_projection_split-49.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.binary_search-697.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.binary_search-697.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.binary_search-697.py312.nbi and b/pynndescent/__pycache__/rp_trees.binary_search-697.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.bit_hub_split-1984.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.bit_hub_split-1984.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.bit_hub_split-1984.py312.nbi and b/pynndescent/__pycache__/rp_trees.bit_hub_split-1984.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.compute_global_degrees-718.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.compute_global_degrees-718.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.compute_global_degrees-718.py312.nbi and b/pynndescent/__pycache__/rp_trees.compute_global_degrees-718.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.cpython-312.pyc and b/pynndescent/__pycache__/rp_trees.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/rp_trees.euclidean_hub_split-818.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.euclidean_hub_split-818.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.euclidean_hub_split-818.py312.nbi and b/pynndescent/__pycache__/rp_trees.euclidean_hub_split-818.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.euclidean_random_projection_split-312.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.euclidean_random_projection_split-312.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.euclidean_random_projection_split-312.py312.nbi and b/pynndescent/__pycache__/rp_trees.euclidean_random_projection_split-312.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.get_top_k_hub_indices-754.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.get_top_k_hub_indices-754.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.get_top_k_hub_indices-754.py312.nbi and b/pynndescent/__pycache__/rp_trees.get_top_k_hub_indices-754.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.get_top_k_hub_indices_bit-1943.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.get_top_k_hub_indices_bit-1943.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.get_top_k_hub_indices_bit-1943.py312.nbi and b/pynndescent/__pycache__/rp_trees.get_top_k_hub_indices_bit-1943.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_angular_tree-2347.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.make_angular_tree-2347.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_angular_tree-2347.py312.nbi and b/pynndescent/__pycache__/rp_trees.make_angular_tree-2347.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_bit_hub_tree_recursive-2123.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.make_bit_hub_tree_recursive-2123.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_bit_hub_tree_recursive-2123.py312.nbi and b/pynndescent/__pycache__/rp_trees.make_bit_hub_tree_recursive-2123.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_bit_tree-2423.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.make_bit_tree-2423.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_bit_tree-2423.py312.nbi and b/pynndescent/__pycache__/rp_trees.make_bit_tree-2423.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_euclidean_tree-2271.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.make_euclidean_tree-2271.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_euclidean_tree-2271.py312.nbi and b/pynndescent/__pycache__/rp_trees.make_euclidean_tree-2271.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_hub_angular_tree-1203.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.make_hub_angular_tree-1203.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_hub_angular_tree-1203.py312.nbi and b/pynndescent/__pycache__/rp_trees.make_hub_angular_tree-1203.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_hub_euclidean_tree-1101.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.make_hub_euclidean_tree-1101.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.make_hub_euclidean_tree-1101.py312.nbi and b/pynndescent/__pycache__/rp_trees.make_hub_euclidean_tree-1101.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.search_flat_bit_tree-2870.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.search_flat_bit_tree-2870.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.search_flat_bit_tree-2870.py312.2.nbc and b/pynndescent/__pycache__/rp_trees.search_flat_bit_tree-2870.py312.2.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.search_flat_bit_tree-2870.py312.nbi and b/pynndescent/__pycache__/rp_trees.search_flat_bit_tree-2870.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.search_flat_tree-2843.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.search_flat_tree-2843.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.search_flat_tree-2843.py312.2.nbc and b/pynndescent/__pycache__/rp_trees.search_flat_tree-2843.py312.2.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.search_flat_tree-2843.py312.nbi and b/pynndescent/__pycache__/rp_trees.search_flat_tree-2843.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.select_side-2772.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.select_side-2772.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.select_side-2772.py312.2.nbc and b/pynndescent/__pycache__/rp_trees.select_side-2772.py312.2.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.select_side-2772.py312.nbi and b/pynndescent/__pycache__/rp_trees.select_side-2772.py312.nbi differ
+Binary files a/pynndescent/__pycache__/rp_trees.select_side_bit-2807.py312.1.nbc and b/pynndescent/__pycache__/rp_trees.select_side_bit-2807.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.select_side_bit-2807.py312.2.nbc and b/pynndescent/__pycache__/rp_trees.select_side_bit-2807.py312.2.nbc differ
+Binary files a/pynndescent/__pycache__/rp_trees.select_side_bit-2807.py312.nbi and b/pynndescent/__pycache__/rp_trees.select_side_bit-2807.py312.nbi differ
+Binary files a/pynndescent/__pycache__/search.cpython-312.pyc and b/pynndescent/__pycache__/search.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/search_graph.cpython-312.pyc and b/pynndescent/__pycache__/search_graph.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/sparse.cpython-312.pyc and b/pynndescent/__pycache__/sparse.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/sparse_nndescent.cpython-312.pyc and b/pynndescent/__pycache__/sparse_nndescent.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/utils.apply_graph_update_array-882.py312.1.nbc and b/pynndescent/__pycache__/utils.apply_graph_update_array-882.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.apply_graph_update_array-882.py312.nbi and b/pynndescent/__pycache__/utils.apply_graph_update_array-882.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.check_and_mark_visited-398.py312.1.nbc and b/pynndescent/__pycache__/utils.check_and_mark_visited-398.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.check_and_mark_visited-398.py312.nbi and b/pynndescent/__pycache__/utils.check_and_mark_visited-398.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.checked_flagged_heap_push-539.py312.1.nbc and b/pynndescent/__pycache__/utils.checked_flagged_heap_push-539.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.checked_flagged_heap_push-539.py312.nbi and b/pynndescent/__pycache__/utils.checked_flagged_heap_push-539.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.checked_heap_push-469.py312.1.nbc and b/pynndescent/__pycache__/utils.checked_heap_push-469.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.checked_heap_push-469.py312.nbi and b/pynndescent/__pycache__/utils.checked_heap_push-469.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.cpython-312.pyc and b/pynndescent/__pycache__/utils.cpython-312.pyc differ
+Binary files a/pynndescent/__pycache__/utils.has_been_visited-383.py312.1.nbc and b/pynndescent/__pycache__/utils.has_been_visited-383.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.has_been_visited-383.py312.nbi and b/pynndescent/__pycache__/utils.has_been_visited-383.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.make_heap-190.py312.1.nbc and b/pynndescent/__pycache__/utils.make_heap-190.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.make_heap-190.py312.nbi and b/pynndescent/__pycache__/utils.make_heap-190.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.mark_visited-390.py312.1.nbc and b/pynndescent/__pycache__/utils.mark_visited-390.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.mark_visited-390.py312.nbi and b/pynndescent/__pycache__/utils.mark_visited-390.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.norm-120.py312.1.nbc and b/pynndescent/__pycache__/utils.norm-120.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.norm-120.py312.2.nbc and b/pynndescent/__pycache__/utils.norm-120.py312.2.nbc differ
+Binary files a/pynndescent/__pycache__/utils.norm-120.py312.nbi and b/pynndescent/__pycache__/utils.norm-120.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.seed-49.py312.1.nbc and b/pynndescent/__pycache__/utils.seed-49.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.seed-49.py312.nbi and b/pynndescent/__pycache__/utils.seed-49.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.siftdown-225.py312.1.nbc and b/pynndescent/__pycache__/utils.siftdown-225.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.siftdown-225.py312.nbi and b/pynndescent/__pycache__/utils.siftdown-225.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.simple_heap_push-412.py312.1.nbc and b/pynndescent/__pycache__/utils.simple_heap_push-412.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.simple_heap_push-412.py312.nbi and b/pynndescent/__pycache__/utils.simple_heap_push-412.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.tau_rand-103.py312.1.nbc and b/pynndescent/__pycache__/utils.tau_rand-103.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.tau_rand-103.py312.nbi and b/pynndescent/__pycache__/utils.tau_rand-103.py312.nbi differ
+Binary files a/pynndescent/__pycache__/utils.tau_rand_int-55.py312.1.nbc and b/pynndescent/__pycache__/utils.tau_rand_int-55.py312.1.nbc differ
+Binary files a/pynndescent/__pycache__/utils.tau_rand_int-55.py312.nbi and b/pynndescent/__pycache__/utils.tau_rand_int-55.py312.nbi differ
 --- a/pynndescent/pynndescent_.py
 +++ b/pynndescent/pynndescent_.py
-@@ -23,6 +23,62 @@
+@@ -23,6 +23,107 @@
  import pynndescent.sparse_nndescent as sparse_nnd
  import pynndescent.distances as pynnd_dist
  
@@ -24,38 +141,67 @@
 +# Distance-computation counting (local patch).
 +#
 +# Wraps the metric distance function so that every metric evaluation performed
-+# by NNDescent (both graph construction and querying) is counted.  Counting is
-+# thread-safe: each numba worker thread increments its own slot of a small
-+# ctypes buffer, and the slots are summed when read.  Inspect the count via
-+# ``pynndescent.distance_count()`` and clear it with
++# by NNDescent (both graph construction and querying) is counted.  Inspect the
++# count via ``pynndescent.distance_count()`` and clear it with
 +# ``pynndescent.reset_distance_count()``.
++#
++# Counting must be cheap: it runs once per distance, from many numba threads.
++# ``numba.get_thread_id()`` costs ~1us per call and a single shared counter
++# suffers from cache-line contention; both made NN-descent ~14x slower.  We
++# instead pick a counter slot by hashing the caller's stack frame address
++# (every thread has its own stack, so threads land on distinct, cache-line
++# padded slots) and increment it with an atomic add, so the count stays exact
++# even if two threads happen to hash to the same slot.
++#
++# NOTE (pynndescent >= 0.7): wrapping the distance function means that
++# ``kernels.select_kernel`` no longer recognises ``squared_euclidean`` by
++# identity, so the specialised 1x4 euclidean kernels (NN-descent local join,
++# diversify, cached search) are replaced by the generic pairwise code paths,
++# which call the (counted) distance function one pair at a time.
 +# ---------------------------------------------------------------------------
 +import ctypes as _ctypes
++from llvmlite import ir as _llvm_ir
 +from numba import types as _nb_types
 +from numba.extending import intrinsic as _intrinsic
 +from numba.core import cgutils as _cgutils
 +
++_DIST_COUNT_NSLOTS = 1024  # power of two
++_DIST_COUNT_STRIDE = 8  # int64 per slot (64 bytes, one cache line)
++_DIST_COUNT_STACK_SHIFT = 16  # frames of one thread share a slot
++_dist_count_buffer = (_ctypes.c_int64 * (_DIST_COUNT_NSLOTS * _DIST_COUNT_STRIDE))()
++_dist_count_addr = _ctypes.addressof(_dist_count_buffer)
++
 +
 +@_intrinsic
-+def _address_as_void_pointer(typingctx, src):
-+    """Reinterpret a raw integer address as a numba void pointer."""
-+    sig = _nb_types.voidptr(src)
++def _count_one_distance(typingctx, addr):
++    """Atomically increment the counter slot selected by the frame address."""
++    sig = _nb_types.void(addr)
 +
 +    def codegen(cgctx, builder, sig, args):
-+        return builder.inttoptr(args[0], _cgutils.voidptr_t)
++        i64 = _llvm_ir.IntType(64)
++        frameaddress = _cgutils.get_or_insert_function(
++            builder.module,
++            _llvm_ir.FunctionType(_cgutils.voidptr_t, [_llvm_ir.IntType(32)]),
++            "llvm.frameaddress.p0",
++        )
++        frame = builder.call(frameaddress, [_llvm_ir.Constant(_llvm_ir.IntType(32), 0)])
++        slot = builder.and_(
++            builder.lshr(builder.ptrtoint(frame, i64), _llvm_ir.Constant(i64, _DIST_COUNT_STACK_SHIFT)),
++            _llvm_ir.Constant(i64, _DIST_COUNT_NSLOTS - 1),
++        )
++        offset = builder.mul(slot, _llvm_ir.Constant(i64, _DIST_COUNT_STRIDE))
++        base = builder.inttoptr(args[0], i64.as_pointer())
++        builder.atomic_rmw(
++            "add", builder.gep(base, [offset]), _llvm_ir.Constant(i64, 1), "monotonic"
++        )
++        return cgctx.get_dummy_value()
 +
 +    return sig, codegen
 +
 +
-+_DIST_COUNT_NTHREADS = numba.config.NUMBA_NUM_THREADS
-+_dist_count_buffer = (_ctypes.c_int64 * _DIST_COUNT_NTHREADS)()
-+_dist_count_addr = _ctypes.addressof(_dist_count_buffer)
-+
-+
 +def reset_distance_count():
 +    """Reset the global distance-computation counter to zero."""
-+    for _i in range(_DIST_COUNT_NTHREADS):
-+        _dist_count_buffer[_i] = 0
++    _ctypes.memset(_dist_count_buffer, 0, _ctypes.sizeof(_dist_count_buffer))
 +
 +
 +def distance_count():
@@ -63,33 +209,55 @@
 +    return int(sum(_dist_count_buffer))
 +
 +
-+def _wrap_distance_counting(distance_func):
-+    """Wrap a 2-argument njit distance function so each call is counted."""
-+    _addr = _dist_count_addr
-+    _n = _DIST_COUNT_NTHREADS
++_counted_distance_funcs = {}
 +
++
++def _wrap_distance_counting(distance_func):
++    """Wrap a 2-argument njit distance function so each call is counted.
++
++    Wrappers are memoized per distance function: every new wrapper is a new
++    numba type, which would force a full recompilation (seconds) of the
++    NN-descent pipeline for every NNDescent instance.
++    """
++    try:
++        return _counted_distance_funcs[distance_func]
++    except (KeyError, TypeError):
++        pass
++    _addr = _dist_count_addr
++
++    # Not cache=True: the buffer address is baked into the machine code and
++    # changes from one process to the next.
 +    @numba.njit()
 +    def _counted_distance_func(x, y):
-+        _slots = numba.carray(_address_as_void_pointer(_addr), _n, dtype=np.int64)
-+        _slots[numba.get_thread_id()] += 1
++        _count_one_distance(_addr)
 +        return distance_func(x, y)
 +
++    try:
++        _counted_distance_funcs[distance_func] = _counted_distance_func
++    except TypeError:
++        pass
 +    return _counted_distance_func
 +
  from pynndescent.utils import (
-     tau_rand_int,
-     tau_rand,
-@@ -969,7 +1025,14 @@
-             self._distance_func = _partial_dist_func
+     finish_query_alternative_hellinger,
+     finish_query_no_correction,
+@@ -1322,6 +1423,21 @@
          else:
              self._distance_func = _distance_func
--            
-+
-+        # Local patch: count every metric distance evaluation.  Bit-packed
-+        # metrics (bit_hamming/bit_jaccard) operate on uint8 data through a
-+        # specialized query path that this generic wrapper cannot represent,
-+        # so they are left unwrapped (fast_hdbscan never uses them).
-+        if self.metric not in ("bit_hamming", "bit_jaccard"):
+ 
++        # Local patch: count every metric distance evaluation.  Left unwrapped:
++        # - bit-packed metrics (bit_hamming/bit_jaccard), which operate on
++        #   uint8 data through a specialized path this wrapper cannot represent;
++        # - alternative_dot/alternative_cosine (cosine, dot), because
++        #   graph_utils and the query code test the distance function by
++        #   identity to decide whether to normalize queries, and wrapping would
++        #   silently produce wrong results.
++        # fast_hdbscan never uses either family.  The sparse path
++        # (_set_sparse_distance_func) overrides this and is not counted.
++        if self.metric not in ("bit_hamming", "bit_jaccard") and _distance_func not in (
++            pynnd_dist.alternative_dot,
++            pynnd_dist.alternative_cosine,
++        ):
 +            self._distance_func = _wrap_distance_counting(self._distance_func)
 +
      def __getstate__(self):
