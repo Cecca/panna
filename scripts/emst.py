@@ -33,10 +33,10 @@ TIMEOUT_S = 2 * 3600
 
 def get_git_version():
     import subprocess
-    import panna
+    import pypanna
 
-    if hasattr(panna, "git_version"):
-        return panna.git_version
+    if hasattr(pypanna, "git_version"):
+        return pypanna.git_version
     try:
         return (
             subprocess.check_output(["git", "rev-parse", "HEAD"])
@@ -49,10 +49,10 @@ def get_git_version():
 
 def get_version(algorithm: str):
     from importlib.metadata import version
-    import panna
+    import pypanna
 
     if algorithm == "panna":
-        return dict(version=panna.pair_forest_emst_version, git_version=get_git_version())
+        return dict(version=pypanna.pair_forest_emst_version, git_version=get_git_version())
     elif algorithm == "tutte":
         return dict(version=version("fast_hdbscan"), git_version="")
     elif algorithm == "mlpack":
@@ -199,11 +199,11 @@ def estimate_contrast(edge_mass, bounds, cumulative_counts, diameter):
 def compute_cumulative_distance_distribution(
     data, min_distance, max_distance, num_buckets=10000, sample_fraction=0.01
 ):
-    import panna
+    import pypanna
     n = data.shape[0]
     num_pairs = n * (n - 1) // 2
     samples = int(min(1e9, num_pairs * sample_fraction))
-    counts, bounds = panna.distance_histogram(
+    counts, bounds = pypanna.distance_histogram(
         data, num_buckets, min_distance, max_distance, samples
     )
     mean_weight = np.average(bounds, weights=counts)
@@ -315,13 +315,13 @@ def load_dataset(name: str) -> np.ndarray:
 
 
 def _run_ours(data, params, cluster: bool = False, cluster_k: int = 5):
-    import panna
+    import pypanna
     # start = time.time()
-    # algo = panna.EMST(data, **params)
+    # algo = pypanna.EMST(data, **params)
     # elapsed_index_s = time.time() - start
     if cluster:
         tree_weights, edges, __core_distances, stats = (
-            panna.pair_forest_emst_mutual_reachability(
+            pypanna.pair_forest_emst_mutual_reachability(
                 data, num_neighbors=cluster_k, **params
             )
         )
@@ -333,7 +333,7 @@ def _run_ours(data, params, cluster: bool = False, cluster_k: int = 5):
         )
         detail |= stats
         return edges, tree_weights, detail
-    tree_weights, tree, detail = panna.pair_forest_emst(data, **params)
+    tree_weights, tree, detail = pypanna.pair_forest_emst(data, **params)
     # elapsed_discovery_s = time.time() - start - elapsed_index_s
     # detail = dict(index_s=elapsed_index_s, discovery_s=elapsed_discovery_s)
     return tree, tree_weights, detail
@@ -522,7 +522,7 @@ def _run_ours_with_options(data, params, cluster, cluster_k):
 
 
 def worker(fn, fn_args, queue, emst_stats=False):
-    import panna
+    import pypanna
 
     start = time.time()
     res, tree_weights_override, detail = fn(*fn_args)
@@ -537,7 +537,7 @@ def worker(fn, fn_args, queue, emst_stats=False):
     print(f"algorithm completed, taking {end - start} seconds and {peak_memory_kb} kb")
     if emst_stats:
         print("computing statistics")
-        diameter = panna.approximate_diameter(data)
+        diameter = pypanna.approximate_diameter(data)
         n = data.shape[0]
         npairs = n * (n - 1) // 2
         detail |= dict(diameter=float(diameter))
@@ -589,7 +589,7 @@ def run_single(
     cluster: bool = False,
     cluster_k: int = 5,
 ):
-    import panna
+    import pypanna
     import polars as pl
 
     dataset = Path(dataset).stem
@@ -698,7 +698,7 @@ def run_experiments(
     cluster_k: int = 5,
     repetitions: int = 512,
 ):
-    import panna
+    import pypanna
 
     if datasets is None:
         from aida_data import dense
