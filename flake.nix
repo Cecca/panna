@@ -36,7 +36,7 @@
             # non-euclidean / high-dimensional metrics). The patch exposes
             # `pynndescent.distance_count()` and `pynndescent.reset_distance_count()`.
             pynndescent = pyprev.pynndescent.overridePythonAttrs (old: {
-              patches = (old.patches or []) ++ [./patches/pynndescent-count-distances.patch];
+              # patches = (old.patches or []) ++ [./patches/pynndescent-count-distances.patch];
               doCheck = false;
             });
 
