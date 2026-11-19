@@ -56,6 +56,8 @@
 
         densired = import ./nix/densired.nix {inherit python;};
 
+        aida-data = import ./nix/aida-data.nix {inherit python;};
+
         hssl = import ./nix/hssl.nix {inherit pkgs python;};
 
         mlpack = import ./nix/mlpack.nix {inherit pkgs;};
@@ -108,6 +110,7 @@
             requests
             tqdm
             fast-hdbscan
+            aida-data
           ];
           buildInputs = with pkgs; [
             python.pkgs.build
@@ -139,6 +142,7 @@
               panna-python
               fast-hdbscan
               densired
+              aida-data
               hssl
               icecream
               sigmod-hdbscan.packages.${system}.default
@@ -190,6 +194,7 @@
                   nanobind
                   icecream
                   certifi
+                  aida-data
                   sigmod-hdbscan.packages.${system}.default
                 ])
             )

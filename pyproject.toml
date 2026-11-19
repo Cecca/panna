@@ -32,6 +32,7 @@ dependencies = [
     "numba>=0.67",
     "requests>=2.34.2",
     "tqdm>=4.70",
+    "aida-data>=0.3.0",
 ]
 
 [dependency-groups]

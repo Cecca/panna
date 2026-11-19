@@ -298,6 +298,22 @@ def save_tree(
     return path
 
 
+def load_dataset(name: str) -> np.ndarray:
+    """Load the dataset `name` through `aida_data`, projecting `pamap2` on its
+    first 4 principal components and normalizing angular/cosine datasets."""
+    from aida_data import dense
+    from sklearn.decomposition import PCA
+    from sklearn.pipeline import make_pipeline
+
+    steps = []
+    if "pamap2" in name:
+        steps.append(PCA(n_components=4))
+    if any(d in name for d in ["angular", "cosine"]):
+        steps.append(dense.SafeL2Normalizer())
+    pipeline = make_pipeline(*steps) if steps else None
+    return dense.load(name, pipeline).dataset
+
+
 def _run_ours(data, params, cluster: bool = False, cluster_k: int = 5):
     import panna
     # start = time.time()
@@ -577,11 +593,7 @@ def run_single(
     import polars as pl
 
     dataset = Path(dataset).stem
-    _, data = panna.datasets.load(
-        dataset,
-        pca_dimensions=4 if "pamap2" in dataset else None,
-        normalize=any(d in dataset for d in ["angular", "cosine"]),
-    )
+    data = load_dataset(dataset)
     if sample_frac is not None:
         sample_size = int(sample_frac * data.shape[0])
         print(f"sampling {sample_size} elements")
@@ -689,9 +701,9 @@ def run_experiments(
     import panna
 
     if datasets is None:
-        import panna.datasets
+        from aida_data import dense
 
-        datasets = panna.datasets.available_datasets()
+        datasets = dense.available_datasets()
     if algorithms is None:
         algorithms = ["panna"]
 
