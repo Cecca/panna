@@ -96,19 +96,29 @@
             umap-learn
           ]));
 
-        container = pkgs.singularity-tools.buildImage {
+        # A script that streams a Docker image archive to stdout. This avoids
+        # both the VM used by singularity-tools and writing the full image to
+        # the Nix store; `just container` converts the stream into a .sif.
+        docker-image = pkgs.dockerTools.streamLayeredImage {
           name = "panna";
-          runScript = "#!${pkgs.stdenv.shell}\npython $@";
+          tag = "latest";
           contents = [
             python-interpreter
             pkgs.cacert
             pkgs.coreutils-full
+            pkgs.bashInteractive # apptainer needs /bin/sh
           ];
-          diskSize = 1024 * 10; # necessary to fit the packages, otherwise the build fails
+          config = {
+            Entrypoint = ["${python-interpreter}/bin/python"];
+            Env = [
+              "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+              "PATH=/bin"
+            ];
+          };
         };
       in {
         packages.default = python.pkgs.pypanna;
-        packages.container = container;
+        packages.docker-image = docker-image;
         packages.python = python-interpreter;
 
         devShells.default = (pkgs.mkShell.override {stdenv = pkgs.clangStdenv;}) {

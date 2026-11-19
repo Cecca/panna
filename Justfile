@@ -53,14 +53,22 @@ scan-build:
     just clean
     scan-build just build
 
-# Build the apptainer container with the python package
+# Build the apptainer container (panna.sif) with the python package:
+# build a Docker image archive with Nix, then convert it with apptainer.
 container:
-    nix build .#container
+    #!/usr/bin/env bash
+    set -euo pipefail
+    stream=$(nix build .#docker-image --no-link --print-out-paths)
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    "$stream" > "$tmp/panna.tar"
+    nix shell --inputs-from . nixpkgs#apptainer -c \
+        apptainer build --force panna.sif "docker-archive:$tmp/panna.tar"
 
 # Build the apptainer container and copy it to the remote target,
 # that should be a valid rsync destination (e.g. ceccarello@login.dei.unipd.it:panna.sif)
 deploy-container remote: container
-    rsync --progress $(readlink result) {{remote}}
+    rsync --progress panna.sif {{remote}}
 
 sync-results remote:
     rsync --progress {{remote}}/results/emst.json /tmp/new.json
