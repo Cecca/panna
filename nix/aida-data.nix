@@ -15,13 +15,13 @@
 }:
 buildPythonPackage rec {
   pname = "aida_data";
-  version = "0.3.0";
+  version = "0.4.0";
   format = "wheel";
   src = fetchPypi {
     inherit pname version format;
     dist = "py3";
     python = "py3";
-    hash = "sha256-CJpnLFscGUUDBSI/SgYweD026terBo+z6PxCth9AA6A=";
+    hash = "sha256-xBdi7Q7SxEaPaTrBPu8FUHncK3yBrjncSO8+3ppX19c=";
   };
   dependencies = [
     h5py
