@@ -75,6 +75,7 @@
             fast-hdbscan
             densired
             aida-data
+            huggingface-hub
             hssl
             mlpack
           ]
