@@ -57,6 +57,7 @@
 #include "panna/emst_common.hpp"
 #include "panna/logging.hpp"
 #include "panna/pairforest.hpp"
+#include "panna/sampling_emst.hpp"
 #include "panna/timer.hpp"
 
 namespace panna {
@@ -132,7 +133,10 @@ namespace panna {
     //! - 14: completely rewrite the algorithm for simpler parallelism,
     //!       more efficient computation of the distance kernel, and
     //!       better memory usage
-    static constexpr std::string PAIR_EMST_VERSION = "14";
+    //! - 15: start from a spanning tree built on a random sample of
+    //!       `sqrt( n )` points and up to 128 farthest-first ones, rather than on a
+    //!       k-center clustering with `sqrt( n )` centers
+    static constexpr std::string PAIR_EMST_VERSION = "15";
 
     //! The outcome of one evaluation of the stopping rule.
     struct PairEmstStop {
@@ -314,9 +318,15 @@ namespace panna {
     //! Starting from a real spanning tree rather than from an empty forest is
     //! what gives the very first repetition a finite cutoff to prune with, and
     //! it is what makes every intermediate result of the search spanning.
+    //!
+    //! Its quality only affects the running time, through the weight of its
+    //! heaviest edge: that is the first cutoff, and what `build_index` fits the
+    //! hash family to. A random sample of centers plus a few farthest-first steps
+    //! gets close to what a full k-center clustering gives, for a small fraction
+    //! of the time.
     template <typename Dataset, typename Distance>
     static std::vector<Edge> seed_tree( const Dataset& data ) {
-        return clustering_emst<Dataset, Distance>( data );
+        return sampling_emst<Dataset, Distance>( data );
     }
 
     //! Step 2: build the index, once.

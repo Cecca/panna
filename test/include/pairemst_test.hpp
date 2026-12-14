@@ -23,8 +23,10 @@
 #include <mutex>
 #include <omp.h>
 #include <random>
+#include <set>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "panna/data.hpp"
@@ -36,6 +38,7 @@
 #include "panna/lsh/lattice.hpp"
 #include "panna/pairemst.hpp"
 #include "panna/rand.hpp"
+#include "panna/sampling_emst.hpp"
 
 namespace panna {
     namespace pairemst_test {
@@ -976,6 +979,175 @@ namespace panna {
 
         const std::vector<Edge> seed = clustering_emst<UnitNormPoints, CosineDistance>( data );
         pairemst_test::require_spanning_tree( seed, n );
+    }
+
+    TEST_CASE( "sampling_emst builds a spanning tree out of valid edges", "[pairemst]" ) {
+        using namespace pairemst_test;
+
+        auto check = []( const auto& data, auto distance, size_t num_centers, size_t steps ) {
+            using Data = std::decay_t<decltype( data )>;
+            using Dist = decltype( distance );
+            const std::vector<Edge> tree = sampling_emst<Data, Dist>( data, num_centers, steps );
+            require_spanning_tree( tree, data.size() );
+            size_t wrong_weights = 0;
+            for ( const Edge& e : tree ) {
+                const float expected = Dist::compute( data[e.a], data[e.b] );
+                wrong_weights += std::abs( e.weight - expected ) > 1e-4f * ( 1.0f + expected );
+            }
+            REQUIRE( wrong_weights == 0 );
+        };
+
+        SECTION( "the default number of centers, down to the smallest inputs" ) {
+            for ( const size_t n : { 2, 3, 5, 100, 1000 } ) {
+                INFO( "n=" << n );
+                const size_t k = sampling_emst_num_centers( n );
+                REQUIRE( k >= 2 );
+                REQUIRE( k <= n );
+                check( make_dataset( 8, n, 11 ), EuclideanDistance{}, k, 0 );
+                check( make_dataset( 8, n, 11 ),
+                       EuclideanDistance{},
+                       k,
+                       SAMPLING_EMST_MAX_FARTHEST_STEPS );
+            }
+            REQUIRE( sampling_emst_num_centers( 160000 ) == 400 );
+            REQUIRE( sampling_emst_num_farthest_steps( 7 ) == 0 );
+            REQUIRE( sampling_emst_num_farthest_steps( 400 ) == 50 );
+            REQUIRE( sampling_emst_num_farthest_steps( 1088 ) == 128 );
+        }
+
+        SECTION( "every point is a center" ) {
+            check( make_dataset( 8, 50, 12 ), EuclideanDistance{}, 50, 10 );
+        }
+
+        SECTION( "too few or too many centers are refused" ) {
+            const Dataset data = make_dataset( 8, 50, 13 );
+            REQUIRE_THROWS_AS( ( sampling_emst<Dataset, Distance>( data, 1, 0 ) ),
+                               std::invalid_argument );
+            REQUIRE_THROWS_AS( ( sampling_emst<Dataset, Distance>( data, 51, 0 ) ),
+                               std::invalid_argument );
+        }
+
+        SECTION( "all points coincide" ) {
+            Dataset data( 8 );
+            const std::vector<float> x( 8, 1.5f );
+            for ( size_t i = 0; i < 300; i++ ) {
+                data.push_back( x.begin(), x.end() );
+            }
+            check( data, EuclideanDistance{}, 10, 10 );
+        }
+
+        SECTION( "zero vectors under the cosine distance" ) {
+            // A zero vector is at distance 1 from everything, itself included.
+            seed_global_rng( 14 );
+            UnitNormPoints data( 8 );
+            for ( size_t i = 0; i < 300; i++ ) {
+                data.push_back_random();
+            }
+            const std::vector<float> zero( 8, 0.0f );
+            for ( size_t i = 0; i < 100; i++ ) {
+                data.push_back( zero.begin(), zero.end() );
+            }
+            check( data, CosineDistance{}, 40, 0 );
+            check( data, CosineDistance{}, 40, 200 );
+        }
+    }
+
+    TEST_CASE( "add_farthest_centers picks the outliers", "[pairemst]" ) {
+        using namespace pairemst_test;
+
+        // Two points far away from all others, and from each other.
+        Dataset data = make_dataset( 8, 500, 15 );
+        for ( const float x : { 1000.0f, -3000.0f } ) {
+            const std::vector<float> outlier( 8, x );
+            data.push_back( outlier.begin(), outlier.end() );
+        }
+        std::vector<size_t> centers = { 3, 7 };
+        std::vector<uint32_t> assignment;
+        std::vector<float> distances;
+        assign_to_centers<Distance>(
+            data, select_points( data, centers ), assignment, distances );
+        add_farthest_centers<Distance>( data, 20, centers, assignment, distances );
+
+        REQUIRE( centers.size() == 22 );
+        REQUIRE( centers[2] == 501 );
+        REQUIRE( centers[3] == 500 );
+        REQUIRE( std::set<size_t>( centers.begin(), centers.end() ).size() == 22 );
+        size_t wrong = 0;
+        for ( size_t i = 0; i < data.size(); i++ ) {
+            float closest = std::numeric_limits<float>::infinity();
+            for ( const size_t c : centers ) {
+                closest = std::min( closest, Distance::compute( data[i], data[c] ) );
+            }
+            wrong += std::abs( distances[i] - closest ) > 1e-3f ||
+                     std::abs( Distance::compute( data[i], data[centers[assignment[i]]] ) -
+                               distances[i] ) > 1e-3f;
+        }
+        REQUIRE( wrong == 0 );
+    }
+
+    TEST_CASE( "assign_to_centers finds the closest center", "[pairemst]" ) {
+        using namespace pairemst_test;
+
+        auto check = []( const auto& data, auto distance, float tolerance ) {
+            using Data = std::decay_t<decltype( data )>;
+            using Dist = decltype( distance );
+            // More centers than a block, and a number of points that leaves
+            // the last block of either kernel incomplete.
+            const size_t k = 70;
+            Data centers( data.get_dimensions() );
+            std::vector<float> buffer( data.get_dimensions() );
+            for ( size_t j = 0; j < k; j++ ) {
+                data[j * 10].into_vec( buffer );
+                centers.push_back( buffer.begin(), buffer.end() );
+            }
+            std::vector<uint32_t> assignment;
+            std::vector<float> distances;
+            assign_to_centers<Dist>( data, centers, assignment, distances );
+            REQUIRE( assignment.size() == data.size() );
+            REQUIRE( distances.size() == data.size() );
+
+            size_t wrong = 0;
+            for ( size_t i = 0; i < data.size(); i++ ) {
+                float closest = std::numeric_limits<float>::infinity();
+                for ( size_t j = 0; j < k; j++ ) {
+                    closest = std::min( closest, Dist::compute( data[i], centers[j] ) );
+                }
+                wrong += assignment[i] >= k ||
+                         distances[i] != Dist::compute( data[i], centers[assignment[i]] ) ||
+                         distances[i] > closest + tolerance;
+            }
+            REQUIRE( wrong == 0 );
+        };
+
+        SECTION( "matrix product kernel" ) {
+            STATIC_REQUIRE( GemmTileKernel<Dataset, Distance>::enabled );
+            check( make_dataset( 20, 1001, 21 ), EuclideanDistance{}, 1e-3f );
+        }
+
+        SECTION( "matrix product kernel, far from the origin" ) {
+            // Without translating the points, the rounding of the squared
+            // norms (about 2e7) would be larger than the squared distances.
+            seed_global_rng( 22 );
+            Dataset data( 20 );
+            for ( size_t i = 0; i < 1001; i++ ) {
+                std::vector<float> x = sample_random_normal_vector( 20 );
+                for ( float& v : x ) {
+                    v = 1000.0f + v;
+                }
+                data.push_back( x.begin(), x.end() );
+            }
+            check( data, EuclideanDistance{}, 1e-3f );
+        }
+
+        SECTION( "scalar kernel" ) {
+            STATIC_REQUIRE( !GemmTileKernel<UnitNormPoints, CosineDistance>::enabled );
+            seed_global_rng( 23 );
+            UnitNormPoints data( 20 );
+            for ( size_t i = 0; i < 1001; i++ ) {
+                data.push_back_random();
+            }
+            check( data, CosineDistance{}, 0.0f );
+        }
     }
 
 } // namespace panna

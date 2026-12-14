@@ -117,27 +117,28 @@ namespace panna {
         return { tree_weight, tree };
     }
 
-    /// Builds a spanning tree as follows. First the data points are clustered in
-    /// std::sqrt(data.size()) clusters with the kcenter algorithm. Then, we compute
-    /// the exact EMST of the cluster centers. Finally, we add, for each non-center
-    /// point, the edge between itself and its closest cluster center.
+    /// Builds a spanning tree out of a set of centers: the exact EMST of the
+    /// centers, plus the edge between each non-center point and the center it is
+    /// assigned to. The edges are sorted in ascending order.
+    ///
+    /// `centers` holds the points at the (distinct) positions `center_indices` of
+    /// the original dataset. For each point of the dataset, `assignment` is the
+    /// position in `centers` of its center and `distances` the distance from it.
     template <typename Dataset, typename Distance>
-    std::vector<Edge> clustering_emst( const Dataset& data ) {
-        Timer _t("clustering_emst");
-        const size_t num_data = data.size();
-        const size_t num_clusters = std::ceil( std::sqrt( num_data ) );
-        const auto clustering = kcenter<Distance>( data, num_clusters );
-
+    std::vector<Edge> tree_from_centers( const Dataset& centers,
+                                         const std::vector<size_t>& center_indices,
+                                         const std::vector<uint32_t>& assignment,
+                                         const std::vector<float>& distances ) {
+        const size_t num_data = assignment.size();
         std::vector<Edge> res;
         res.reserve( num_data - 1 );
 
         // the exact EMST of the centers, with the edge endpoints remapped
         // to the indices of the centers in the original dataset
-        const auto [centers_weight, centers_tree] =
-            exact_emst<Dataset, Distance>( clustering.centers );
+        const auto [centers_weight, centers_tree] = exact_emst<Dataset, Distance>( centers );
         for ( const auto& edge : centers_tree ) {
-            const uint32_t ida = (uint32_t)clustering.center_indices.at( edge.a );
-            const uint32_t idb = (uint32_t)clustering.center_indices.at( edge.b );
+            const uint32_t ida = (uint32_t)center_indices.at( edge.a );
+            const uint32_t idb = (uint32_t)center_indices.at( edge.b );
             if(ida == idb) {
                 throw std::runtime_error( "invalid edge!" );
             }
@@ -146,21 +147,35 @@ namespace panna {
 
         // connect each non-center point to its closest center
         std::vector<bool> is_center( num_data, false );
-        for ( const size_t c : clustering.center_indices ) {
+        for ( const size_t c : center_indices ) {
             is_center.at( c ) = true;
         }
         for ( size_t i = 0; i < num_data; i++ ) {
             if ( !is_center.at( i ) ) {
-                res.emplace_back(
-                    clustering.distances.at( i ),
-                    (uint32_t)i,
-                    (uint32_t)clustering.center_indices.at( clustering.assignment.at( i ) ) );
+                res.emplace_back( distances.at( i ),
+                                  (uint32_t)i,
+                                  (uint32_t)center_indices.at( assignment.at( i ) ) );
             }
         }
 
         std::sort( res.begin(), res.end() );
         expect( res.size() == num_data - 1 );
         return res;
+    }
+
+    /// Builds a spanning tree as follows. First the data points are clustered in
+    /// std::sqrt(data.size()) clusters with the kcenter algorithm. Then, we compute
+    /// the exact EMST of the cluster centers. Finally, we add, for each non-center
+    /// point, the edge between itself and its closest cluster center.
+    template <typename Dataset, typename Distance>
+    std::vector<Edge> clustering_emst( const Dataset& data ) {
+        Timer _t("clustering_emst");
+        const size_t num_clusters = std::ceil( std::sqrt( data.size() ) );
+        const auto clustering = kcenter<Distance>( data, num_clusters );
+        return tree_from_centers<Dataset, Distance>( clustering.centers,
+                                                     clustering.center_indices,
+                                                     clustering.assignment,
+                                                     clustering.distances );
     }
 
     /// `weights` must be sorted in ascending order
