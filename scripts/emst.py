@@ -229,6 +229,8 @@ class Entry(object):
     emst_weight: float | None = None
     detail: dict = dataclasses.field(default_factory=dict)
     profile_path: str | None = None
+    # set only in the planted outlier experiment, see `plant_outlier`
+    planted_quantile: float | None = None
 
     def as_dict(self):
         return asdict(self)
@@ -243,6 +245,7 @@ class Entry(object):
             "dataset_sample_frac": self.dataset_sample_frac,
             "dataset_sample_seed": self.dataset_sample_seed,
             "dataset_sha": self.dataset_sha,
+            "planted_quantile": self.planted_quantile,
         }
 
 
@@ -312,6 +315,60 @@ def load_dataset(name: str) -> np.ndarray:
         steps.append(dense.SafeL2Normalizer())
     pipeline = make_pipeline(*steps) if steps else None
     return dense.load(name, pipeline).dataset
+
+
+def sample_dataset(data: np.ndarray, frac: float, seed: int) -> np.ndarray:
+    """Sample a fraction `frac` of the rows, uniformly and without replacement.
+
+    For a given seed the samples are nested: a smaller fraction gives a subset
+    of the points given by a larger one. Rows keep their original order."""
+    n = data.shape[0]
+    indices = np.random.default_rng(seed).permutation(n)[: int(frac * n)]
+    return data[np.sort(indices)]
+
+
+def sample_distances(
+    data: np.ndarray, rng: np.random.Generator, num_pairs: int = 1_000_000
+) -> np.ndarray:
+    """Euclidean distances of `num_pairs` random pairs of distinct rows."""
+    n = data.shape[0]
+    a = rng.integers(n, size=num_pairs)
+    b = rng.integers(n - 1, size=num_pairs)
+    b += b >= a
+    # in chunks, not to materialize all the pairs of vectors at once
+    chunk = 50_000
+    return np.concatenate([
+        np.linalg.norm(data[a[i : i + chunk]] - data[b[i : i + chunk]], axis=1)
+        for i in range(0, num_pairs, chunk)
+    ])
+
+
+def plant_outlier(
+    data: np.ndarray, quantile: float, seed: int
+) -> tuple[np.ndarray, float]:
+    """Add one point to `data` so that about a fraction `quantile` of the pairs
+    is no farther apart than the heaviest edge of the EMST.
+
+    Let `r` be the given quantile of the pairwise distances. All points get an
+    additional coordinate, set to 0, and the new point (the last row) is a copy
+    of a random one with that coordinate set to `r`. The distances between the
+    original points do not change, and the nearest neighbor of the new point is
+    the one it copies, at distance `r`. Therefore the EMST is the one of `data`
+    plus an edge of weight `r`.
+
+    This can only make the heaviest edge heavier: if the EMST of `data` already
+    has an edge heavier than `r`, then that remains the heaviest.
+
+    The output is not on the unit sphere, even if `data` is. Returns the new
+    dataset and `r`."""
+    rng = np.random.default_rng(seed)
+    n, d = data.shape
+    distance = float(np.quantile(sample_distances(data, rng), quantile))
+    planted = np.zeros((n + 1, d + 1), dtype=data.dtype)
+    planted[:n, :d] = data
+    planted[n, :d] = data[rng.integers(n)]
+    planted[n, d] = distance
+    return planted, distance
 
 
 def _run_ours(data, params, cluster: bool = False, cluster_k: int = 5):
@@ -521,8 +578,13 @@ def _run_ours_with_options(data, params, cluster, cluster_k):
     return _run_ours(data, params, cluster=cluster, cluster_k=cluster_k)
 
 
-def worker(fn, fn_args, queue, emst_stats=False):
+def worker(fn, fn_args, queue, emst_stats=False, rng_seed=None):
     import pypanna
+
+    if rng_seed is not None:
+        # this is a fresh process, where the hash functions would otherwise be
+        # the same in every run
+        pypanna.set_seed(rng_seed)
 
     start = time.time()
     res, tree_weights_override, detail = fn(*fn_args)
@@ -535,6 +597,7 @@ def worker(fn, fn_args, queue, emst_stats=False):
         tree_weights = np.asarray(tree_weights_override)
         weight = float(tree_weights.sum())
     print(f"algorithm completed, taking {end - start} seconds and {peak_memory_kb} kb")
+    detail["heaviest_edge"] = float(np.max(tree_weights))
     if emst_stats:
         print("computing statistics")
         diameter = pypanna.approximate_diameter(data)
@@ -550,8 +613,6 @@ def worker(fn, fn_args, queue, emst_stats=False):
             data, sorted_weights[0], max(diameter, sorted_weights[-1])
         )
         detail["mean_weight"] = float(mean_weight)
-        detail["n"] = int(data.shape[0])
-        detail["d"] = int(data.shape[1])
         for epsilon in [0.0, 0.01, 0.1, 0.2, 0.5, 1.0]:
             flexibility = compute_flexibility(sorted_weights, epsilon, diameter)
             threshold = sorted_weights[-flexibility - 1]
@@ -588,18 +649,31 @@ def run_single(
     emst_stats: bool = False,
     cluster: bool = False,
     cluster_k: int = 5,
+    planted_quantile: float | None = None,
 ):
     import pypanna
     import polars as pl
 
+    if planted_quantile is not None:
+        if cluster:
+            raise ValueError("the planted outlier experiment is only for the EMST")
+        if parameters.get("family", "lattice") not in ["lattice", "e2lsh"]:
+            # the other families normalize the points, see `plant_outlier`
+            raise ValueError("the planted outlier experiment needs a Euclidean hash family")
+
     dataset = Path(dataset).stem
     data = load_dataset(dataset)
     if sample_frac is not None:
-        sample_size = int(sample_frac * data.shape[0])
-        print(f"sampling {sample_size} elements")
-        rng = np.random.default_rng(sample_seed)
-        indices = rng.choice(data.shape[0], sample_size)
-        data = data[indices]
+        data = sample_dataset(data, sample_frac, sample_seed)
+        print(f"sampled {data.shape[0]} elements")
+    planted_distance = None
+    if planted_quantile is not None:
+        data, planted_distance = plant_outlier(data, planted_quantile, sample_seed)
+        print(f"planted an outlier at distance {planted_distance}")
+    # known before running, hence recorded also for the runs that time out
+    instance_detail = dict(n=int(data.shape[0]), d=int(data.shape[1]))
+    if planted_distance is not None:
+        instance_detail["planted_distance"] = planted_distance
 
     if cluster:
         parameters = {**parameters, "cluster_k": cluster_k}
@@ -614,6 +688,7 @@ def run_single(
         dataset_sample_frac=sample_frac,
         dataset_sample_seed=sample_seed,
         dataset_sha=data_sha(data),
+        planted_quantile=planted_quantile,
         **get_version(algo_name),
     )
     if already_run(entry.primary_key()):
@@ -641,7 +716,10 @@ def run_single(
         runner_args = (data, parameters, cluster, cluster_k)
     else:
         runner_args = (data, parameters)
-    proc = ctx.Process(target=worker, args=(runner, runner_args, queue, emst_stats))
+    rng_seed = sample_seed if sample_frac is not None else None
+    proc = ctx.Process(
+        target=worker, args=(runner, runner_args, queue, emst_stats, rng_seed)
+    )
     proc.start()
     proc.join(timeout=TIMEOUT_S)
     if proc.exitcode is None:
@@ -651,6 +729,7 @@ def run_single(
         # record a negative running time, to signal that the process
         # has been terminated forcibly after that many seconds
         entry.running_time_s = -TIMEOUT_S
+        entry.detail = instance_detail
     else:
         print("Process joined")
         assert proc.exitcode == 0
@@ -662,7 +741,12 @@ def run_single(
         entry.running_time_s = elapsed_s
         entry.memory_kb = peak_memory_kb
         entry.emst_weight = emst_weight
-        entry.detail = detail
+        entry.detail = detail | instance_detail
+        if planted_distance is not None:
+            # up to floating point error in the weights of the tree
+            entry.detail["planted_is_heaviest"] = (
+                detail["heaviest_edge"] <= planted_distance * (1 + 1e-4)
+            )
 
 
     # record the results by appending to the file and by recording
@@ -689,6 +773,18 @@ DEFAULT_DATASETS = [
     "glove-100-angular",
     "sift-128-euclidean"
 ]
+
+# Seeds of the repetitions of each sampled configuration. They determine both
+# the sample and the hash functions.
+SAMPLE_SEEDS = [1, 2, 3, 4, 5]
+
+# The scaling experiments use 1.0 rather than None for the full dataset, so that
+# their results can be told apart from the ones of the main experiments.
+SCALING_DATASETS = ["fashion-mnist-784-euclidean", "glove-100-angular"]
+# from 1/32 to 1, two steps for each doubling
+SCALING_FRACTIONS = [2 ** (-k / 2) for k in range(10, -1, -1)]
+PLANTED_FRACTIONS = [2.0**-k for k in range(5, -1, -1)]
+PLANTED_QUANTILES = [0.05, 0.1, 0.2, 0.4, 0.8]
 
 
 def run_experiments(
@@ -798,7 +894,7 @@ def run_experiments(
                 )
 
 
-def run_slurm(
+def build_configurations(
     datasets,
     algorithms,
     sample_fractions,
@@ -807,19 +903,33 @@ def run_slurm(
     deltas,
     epsilons,
     families,
-    array_id=None
+    planted_quantiles=(None,),
 ):
+    """List the arguments of `run_single` for each combination of the parameters.
+    Each sample fraction other than None is repeated for all `SAMPLE_SEEDS`."""
     from itertools import product
 
     configurations = []
+    samples = []
+    for frac in sample_fractions:
+        if frac is None:
+            samples.append(dict(sample_frac=None))
+        else:
+            samples.extend(
+                dict(sample_frac=frac, sample_seed=seed) for seed in SAMPLE_SEEDS
+            )
+    instances = [
+        dict(dataset=dataset, **sample, planted_quantile=quantile)
+        for dataset, sample, quantile in product(datasets, samples, planted_quantiles)
+    ]
 
-    for dataset, sample_frac, minPts, algorithm in product(datasets, sample_fractions, minPtss, algorithms):
+    for instance, minPts, algorithm in product(instances, minPtss, algorithms):
         cluster = minPts > 1
         if "panna" == algorithm:
             for delta, epsilon, reps, family in product(deltas, epsilons, repetitions, families):
                 # family = "lattice"
                 if family in ["crosspolytope", "simhash"] and not any(
-                    dist in dataset for dist in ["normalized", "angular", "cosine"]
+                    dist in instance["dataset"] for dist in ["normalized", "angular", "cosine"]
                 ):
                     # skip this configuration
                     continue
@@ -835,9 +945,8 @@ def run_slurm(
                     params["refine_iterations"] = 0
                 configurations.append(dict(
                     algorithm="panna",
-                    dataset=dataset,
                     parameters=params,
-                    sample_frac=sample_frac,
+                    **instance,
                     emst_stats=epsilon == 0.0,
                     cluster=cluster,
                     cluster_k=minPts,
@@ -848,17 +957,15 @@ def run_slurm(
                 tutte_params = {"min_samples": minPts if cluster else 1, "exact": exact}
                 configurations.append(dict(
                     algorithm="tutte",
-                    dataset=dataset,
                     parameters=tutte_params,
-                    sample_frac=sample_frac
+                    **instance,
                 ))
         elif "pyhdbscan" == algorithm:
             pyhdbscan_params = {"min_pts": minPts if cluster else 1}
             configurations.append(dict(
                 algorithm="pyhdbscan",
-                dataset=dataset,
                 parameters=pyhdbscan_params,
-                sample_frac=sample_frac
+                **instance,
             ))
         elif "hssl" == algorithm:
             configs = []
@@ -889,19 +996,23 @@ def run_slurm(
             for hssl_params in configs:
                 configurations.append(dict(
                     algorithm="hssl",
-                    dataset=dataset,
                     parameters=hssl_params,
-                    sample_frac=sample_frac
+                    **instance,
                 ))
         elif "mlpack" == algorithm and not cluster:
             params = {}
             configurations.append(dict(
                 algorithm="mlpack",
-                dataset=dataset,
                 parameters=params,
-                sample_frac=sample_frac
+                **instance,
             ))
 
+    return configurations
+
+
+def dispatch(configurations, array_id=None):
+    """Run the configuration with index `array_id` or, if that is None, print the
+    range of valid indices, to be used for a SLURM array."""
     if array_id is None:
         n = len(configurations)
         if n == 0:
@@ -1043,6 +1154,26 @@ def main():
         type=int,
     )
 
+    # scaling experiments: same protocol as the slurm command
+    for command, help_text, default_epsilon in [
+        ("scaling", "Scaling on nested random samples, as a SLURM array", [0.0, 0.5, 1.0]),
+        (
+            "planted",
+            "Scaling with a planted outlier that controls the heaviest edge, as a SLURM array",
+            [0.0],
+        ),
+    ]:
+        sub = subparsers.add_parser(command, help=help_text)
+        sub.add_argument("--dataset", nargs="*", default=SCALING_DATASETS)
+        sub.add_argument(
+            "--algorithm", nargs="*", choices=ALGORITHMS, default=["panna"]
+        )
+        sub.add_argument("--repetitions", nargs="*", type=int, default=[512])
+        sub.add_argument("--epsilon", nargs="*", type=float, default=default_epsilon)
+        sub.add_argument("--delta", nargs="*", type=float, default=[0.1])
+        sub.add_argument("--family", nargs="*", default=["lattice"])
+        sub.add_argument("--array-id", nargs="?", type=int)
+
     # merge command
     merge_parser = subparsers.add_parser(
         "merge", help="Merge another ndjson file into emst.json."
@@ -1073,7 +1204,7 @@ def main():
             repetitions=args.repetitions,
         )
     elif args.command == "slurm":
-        run_slurm(
+        configurations = build_configurations(
             datasets=args.dataset,
             algorithms=args.algorithm,
             sample_fractions=args.sample,
@@ -1082,8 +1213,22 @@ def main():
             deltas=args.delta,
             epsilons=args.epsilon,
             families=args.family,
-            array_id=args.array_id
         )
+        dispatch(configurations, args.array_id)
+    elif args.command in ["scaling", "planted"]:
+        planted = args.command == "planted"
+        configurations = build_configurations(
+            datasets=args.dataset,
+            algorithms=args.algorithm,
+            sample_fractions=PLANTED_FRACTIONS if planted else SCALING_FRACTIONS,
+            minPtss=[1],
+            repetitions=args.repetitions,
+            deltas=args.delta,
+            epsilons=args.epsilon,
+            families=args.family,
+            planted_quantiles=PLANTED_QUANTILES if planted else [None],
+        )
+        dispatch(configurations, args.array_id)
     elif args.command == "merge":
         merge_results(args.file)
     elif args.command == "convert":
